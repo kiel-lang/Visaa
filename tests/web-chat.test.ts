@@ -6,7 +6,7 @@ import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { ChatBudget } from "../lib/chat/budget";
 import { CHAT_BUDGET_MESSAGE } from "../lib/chat/budget";
-import { chooseMode, createChatHandler, MODEL_WINDOW_MESSAGES, modelWindow, type ChatDeps } from "../lib/chat/handler";
+import { chooseMode, ownerFacingError, createChatHandler, MODEL_WINDOW_MESSAGES, modelWindow, type ChatDeps } from "../lib/chat/handler";
 import { openingMessage } from "../lib/chat/opening";
 import { dbChatStore, MAX_STORED_MESSAGES, type ChatStore } from "../lib/chat/store";
 import { describeToolPart } from "../lib/chat/view";
@@ -258,5 +258,22 @@ describe("chooseMode", () => {
   it("keeps interviewing after Start over only when no agent was proposed anywhere", () => {
     expect(chooseMode(allFacts, [], false)).toBe("interview");
     expect(chooseMode(allFacts, [], true)).toBe("assistant");
+  });
+});
+
+describe("ownerFacingError", () => {
+  const err = (name: string, message: string) => Object.assign(new Error(message), { name });
+  it("says what to do when the gateway has no credit", () => {
+    expect(ownerFacingError(err("GatewayResponseError", "Insufficient funds. Please add credits."))).toMatch(/add a card or credits/);
+  });
+  it("names credentials, rate limits and timeouts in plain words", () => {
+    expect(ownerFacingError(err("GatewayAuthenticationError", "Unauthenticated"))).toMatch(/credentials/);
+    expect(ownerFacingError(err("GatewayRateLimitError", "429"))).toMatch(/busy/);
+    expect(ownerFacingError(err("GatewayTimeoutError", "timeout"))).toMatch(/too long/);
+  });
+  it("falls back to the error's name and first line", () => {
+    const m = ownerFacingError(err("TypeError", "boom\nsecret stack"));
+    expect(m).toContain("TypeError: boom");
+    expect(m).not.toContain("secret stack");
   });
 });
