@@ -72,6 +72,8 @@ export async function GET(req: Request): Promise<Response> {
     res.cookies.set(c.name, c.value, c.options);
     return res;
   } catch (e) {
+    // The person sees a plain message; the log keeps the cause (codes and messages, never secret values).
+    console.error("setup: finishing the app install failed", e instanceof Error ? `${e.name}: ${e.message}${"code" in e ? ` (${String(e.code)})` : ""}` : String(e));
     const msg = e instanceof SetupError || e instanceof ClaimRefused ? e.message : "Something went wrong finishing the install.";
     return text(msg, e instanceof ClaimRefused ? 403 : 400);
   }

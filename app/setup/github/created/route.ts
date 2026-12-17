@@ -32,6 +32,8 @@ export async function GET(req: Request): Promise<Response> {
     const app = await completeManifest(kind, code, { repo, putSecret, getSecret });
     return Response.redirect(installUrl(app.slug), 303);
   } catch (e) {
+    // The person sees a plain message; the log keeps the cause (codes and messages, never secret values).
+    console.error(`setup: creating the ${kind} app failed`, e instanceof Error ? `${e.name}: ${e.message}${"code" in e ? ` (${String(e.code)})` : ""}` : String(e));
     const msg = e instanceof SetupError ? e.message : "Something went wrong creating the app. Start this step again.";
     return new Response(msg, { status: 400 });
   }

@@ -1,4 +1,5 @@
 import "server-only";
+import { gateway } from "ai";
 import { getSql } from "@/lib/db";
 import { inngest } from "@/lib/inngest";
 import { pendingMigrations } from "@/lib/release/migrations";
@@ -22,6 +23,9 @@ export function defaultDoctorDeps(): DoctorDeps {
     pendingMigrations: () => pendingMigrations(getSql()),
     inngestPing: async () => {
       await inngest.send({ name: "visaaa/doctor.ping", data: { at: new Date().toISOString() } });
+    },
+    gatewayAuthCheck: async () => {
+      await gateway.getCredits();
     },
   };
 }
