@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "ceilings": {
+    "slack.post": { "channels": ["#general"] },
+    "console.post": {},
+    "brain.read": {},
+    "spend": { "usdPerDay": 5 },
+    "runs": { "maxPerDay": 10 }
+  }
+}

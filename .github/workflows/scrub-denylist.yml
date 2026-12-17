@@ -1,0 +1,57 @@
+# Required check "scrub denylist": the private-name scan for every pull request,
+# forks included.
+#
+# CI's own scrub job cannot scan a fork's pull request: GitHub gives fork runs
+# no secrets, so it passes with a "NOT run" notice there. This workflow uses
+# pull_request_target, which runs THIS file from main with the secret, and
+# treats the pull request strictly as data:
+#   - the scanner, its dependencies and its tsconfig all come from main;
+#   - the PR is checked out into a separate folder and never installed, built
+#     or executed (only git ls-files / git log and file reads touch it);
+#   - the token is read-only and not persisted; the secret is set on one step;
+#   - output withholds locations and term numbers, since fork authors can read
+#     this log; a maintainer sees details by running npm run scrub locally.
+# Do not add steps that run anything from the pr/ folder.
+name: scrub denylist
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scrub-denylist-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    name: scrub denylist
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out main (trusted scanner)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci # main's lockfile: trusted
+      - name: Check out the pull request as data
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/pull/${{ github.event.pull_request.number }}/head
+          path: pr
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Denylist scan (files and commit messages)
+        working-directory: pr
+        env:
+          SCRUB_DENYLIST: ${{ secrets.SCRUB_DENYLIST }}
+          SCRUB_WITHHOLD_DETAILS: "1"
+        run: |
+          "$GITHUB_WORKSPACE/node_modules/.bin/tsx" --tsconfig "$GITHUB_WORKSPACE/tsconfig.json" \
+            "$GITHUB_WORKSPACE/scripts/scrub-check.ts"

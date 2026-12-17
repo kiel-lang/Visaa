@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+build/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+.vercel
+.env*
+!.env.example
+/private/
+
+# Agent worktrees
+/.claude/worktrees/

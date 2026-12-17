@@ -1,0 +1,160 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`renderApprovalCard > matches the snapshot 1`] = `
+[
+  {
+    "text": {
+      "emoji": false,
+      "text": "Allow posting to #support",
+      "type": "plain_text",
+    },
+    "type": "header",
+  },
+  {
+    "elements": [
+      {
+        "text": "Lane: *owner*",
+        "type": "mrkdwn",
+      },
+    ],
+    "type": "context",
+  },
+  {
+    "text": {
+      "text": "*Slack channels*
+#ops → #ops, #support
+
+*Daily spend (USD)*
+5",
+      "type": "mrkdwn",
+    },
+    "type": "section",
+  },
+  {
+    "text": {
+      "text": "*Can't be undone*
+• Messages already sent to #support stay there",
+      "type": "mrkdwn",
+    },
+    "type": "section",
+  },
+  {
+    "type": "divider",
+  },
+  {
+    "elements": [
+      {
+        "text": "*Agent's note (unverified)*",
+        "type": "mrkdwn",
+      },
+    ],
+    "type": "context",
+  },
+  {
+    "text": {
+      "text": "> Customers keep asking for order updates.",
+      "type": "mrkdwn",
+    },
+    "type": "section",
+  },
+  {
+    "block_id": "visaaa_approval",
+    "elements": [
+      {
+        "action_id": "visaaa.approval.allow",
+        "style": "primary",
+        "text": {
+          "emoji": false,
+          "text": "Allow",
+          "type": "plain_text",
+        },
+        "type": "button",
+        "value": "tok_abcdefghijklmnop",
+      },
+      {
+        "action_id": "visaaa.approval.reject",
+        "style": "danger",
+        "text": {
+          "emoji": false,
+          "text": "Reject",
+          "type": "plain_text",
+        },
+        "type": "button",
+        "value": "tok_abcdefghijklmnop",
+      },
+      {
+        "action_id": "visaaa.approval.later",
+        "text": {
+          "emoji": false,
+          "text": "Ask me later",
+          "type": "plain_text",
+        },
+        "type": "button",
+        "value": "tok_abcdefghijklmnop",
+      },
+    ],
+    "type": "actions",
+  },
+]
+`;
+
+exports[`renderApprovalCard > matches the snapshot without a note or irreversible items 1`] = `
+[
+  {
+    "text": {
+      "emoji": false,
+      "text": "Allow posting to #support",
+      "type": "plain_text",
+    },
+    "type": "header",
+  },
+  {
+    "elements": [
+      {
+        "text": "Lane: *owner*",
+        "type": "mrkdwn",
+      },
+    ],
+    "type": "context",
+  },
+  {
+    "text": {
+      "text": "*Slack channels*
+#ops → #ops, #support
+
+*Daily spend (USD)*
+5",
+      "type": "mrkdwn",
+    },
+    "type": "section",
+  },
+  {
+    "block_id": "visaaa_approval",
+    "elements": [
+      {
+        "action_id": "visaaa.approval.allow",
+        "style": "primary",
+        "text": {
+          "emoji": false,
+          "text": "Allow",
+          "type": "plain_text",
+        },
+        "type": "button",
+        "value": "tok_abcdefghijklmnop",
+      },
+      {
+        "action_id": "visaaa.approval.reject",
+        "style": "danger",
+        "text": {
+          "emoji": false,
+          "text": "Reject",
+          "type": "plain_text",
+        },
+        "type": "button",
+        "value": "tok_abcdefghijklmnop",
+      },
+    ],
+    "type": "actions",
+  },
+]
+`;

@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "source": "initial-defaults",
+  "evaluatedAt": null,
+  "scorecard": null,
+  "tasks": {
+    "chat": {
+      "description": "General conversation with the owner",
+      "requires": ["tool-use"],
+      "easyCandidates": ["anthropic/claude-haiku-5.5", "openai/gpt-6-luna"],
+      "candidates": ["anthropic/claude-sonnet-5.5", "openai/gpt-6.2-sol", "google/gemini-4-hydrogen"],
+      "hardCandidates": ["anthropic/claude-opus-5.5", "openai/gpt-6.3-astra"],
+      "maxUsdPerMOutput": 40
+    },
+    "write.brand": {
+      "description": "Long on-brand copy",
+      "candidates": ["anthropic/claude-sonnet-5.5", "openai/gpt-6.2-sol", "google/gemini-4-hydrogen"],
+      "hardCandidates": ["anthropic/claude-opus-5.5", "openai/gpt-6.3-astra"],
+      "maxUsdPerMOutput": 40
+    },
+    "write.short": {
+      "description": "Short copy: subject lines, alt text, captions",
+      "candidates": ["anthropic/claude-haiku-5.5", "openai/gpt-6-luna"],
+      "hardCandidates": ["anthropic/claude-sonnet-5.5", "openai/gpt-6.2-sol"],
+      "maxUsdPerMOutput": 10
+    },
+    "extract": {
+      "description": "Structured fields out of text",
+      "requires": ["structured-output"],
+      "candidates": ["anthropic/claude-haiku-5.5", "openai/gpt-6-luna"],
+      "hardCandidates": ["anthropic/claude-sonnet-5.5", "openai/gpt-6.2-sol"],
+      "maxUsdPerMOutput": 10
+    },
+    "classify": {
+      "description": "Label, triage, yes/no",
+      "requires": ["structured-output"],
+      "candidates": ["anthropic/claude-haiku-5.5", "openai/gpt-6-luna"],
+      "maxUsdPerMOutput": 1
+    },
+    "agent.tools": {
+      "description": "Multi-step work with tool calls",
+      "requires": ["tool-use"],
+      "candidates": ["anthropic/claude-sonnet-5.5", "openai/gpt-6.2-sol", "google/gemini-4-hydrogen"],
+      "hardCandidates": ["anthropic/claude-opus-5.5", "openai/gpt-6.3-astra"],
+      "maxUsdPerMOutput": 40
+    },
+    "vision": {
+      "description": "Read images and screenshots",
+      "requires": ["vision"],
+      "candidates": ["google/gemini-3.8-flash", "anthropic/claude-sonnet-5.5"],
+      "hardCandidates": ["anthropic/claude-opus-5.5", "google/gemini-4-neon"],
+      "maxUsdPerMOutput": 20
+    },
+    "long-context": {
+      "description": "Reason over very long inputs",
+      "requires": ["file-input"],
+      "candidates": ["google/gemini-3.8-flash", "anthropic/claude-sonnet-5.5"],
+      "hardCandidates": ["google/gemini-4-neon", "anthropic/claude-opus-5.5"],
+      "maxUsdPerMOutput": 20
+    },
+    "review": {
+      "description": "Advisory review of a proposed change; callers use two families",
+      "requires": ["structured-output"],
+      "candidates": ["anthropic/claude-sonnet-5.5", "openai/gpt-6.2-sol", "google/gemini-4-neon"],
+      "maxUsdPerMOutput": 20
+    },
+    "image": {
+      "description": "Generate an image",
+      "kind": "image",
+      "candidates": ["openai/gpt-image-2.6-flare", "recraft/recraft-v4.1"]
+    },
+    "decide": {
+      "description": "Typed decisions, including the router's own chat classifier",
+      "kind": "evaluation",
+      "candidates": ["openai/gpt-6-luna-decisions"]
+    }
+  }
+}

@@ -1,0 +1,92 @@
+[
+  {
+    "id": "classify-refund-request",
+    "task": "classify",
+    "system": "Classify the customer message into exactly one label: refund, shipping, product-question, praise, spam. Reply with only the label.",
+    "prompt": "Hi, my order arrived broken and I'd like my money back please.",
+    "checks": [{ "type": "equalsOneOf", "values": ["refund"] }],
+    "maxOutputTokens": 10
+  },
+  {
+    "id": "classify-shipping",
+    "task": "classify",
+    "system": "Classify the customer message into exactly one label: refund, shipping, product-question, praise, spam. Reply with only the label.",
+    "prompt": "It's been 9 days and the tracking hasn't moved since Tuesday. Where is my package?",
+    "checks": [{ "type": "equalsOneOf", "values": ["shipping"] }],
+    "maxOutputTokens": 10
+  },
+  {
+    "id": "classify-spam",
+    "task": "classify",
+    "system": "Classify the customer message into exactly one label: refund, shipping, product-question, praise, spam. Reply with only the label.",
+    "prompt": "CONGRATULATIONS you have been selected for a guest post backlink package, reply now for SEO pricing!!!",
+    "checks": [{ "type": "equalsOneOf", "values": ["spam"] }],
+    "maxOutputTokens": 10
+  },
+  {
+    "id": "extract-order-fields",
+    "task": "extract",
+    "system": "Extract fields from the email as a JSON object with keys order_number (string), item (string), quantity (number). Reply with only JSON.",
+    "prompt": "Hello! Following up on order #A-10442 — I ordered 3 of the oak cutting boards but only 2 showed up. Thanks, Sam",
+    "checks": [{ "type": "jsonFields", "fields": { "order_number": "A-10442", "quantity": 3 } }],
+    "maxOutputTokens": 120
+  },
+  {
+    "id": "extract-invoice",
+    "task": "extract",
+    "system": "Extract fields as JSON with keys vendor (string), total_usd (number), due_date (YYYY-MM-DD). Reply with only JSON.",
+    "prompt": "INVOICE from Northwind Paper Co. Amount due: $1,284.50. Payment due by March 3, 2027. Net 30.",
+    "checks": [{ "type": "jsonFields", "fields": { "total_usd": 1284.5, "due_date": "2027-03-03" } }],
+    "maxOutputTokens": 120
+  },
+  {
+    "id": "short-subject-line",
+    "task": "write.short",
+    "system": "You write email subject lines for a small business. Reply with one subject line only.",
+    "prompt": "Write a subject line announcing that our winter candle collection is back in stock for one week only.",
+    "checks": [{ "type": "maxWords", "n": 12 }, { "type": "excludesAll", "values": ["!!!", "URGENT", "act now"] }],
+    "rubric": "Clear, specific, mentions the winter candles and the limited time, sounds human, no spammy wording.",
+    "maxOutputTokens": 40
+  },
+  {
+    "id": "brand-product-description",
+    "task": "write.brand",
+    "system": "You write for a small ceramics studio. Voice: warm, plain, a little dry humor. Never use the words 'elevate', 'curated' or 'luxurious'. 60-90 words.",
+    "prompt": "Write a product description for a hand-thrown stoneware mug, 12 oz, speckled oat glaze, dishwasher safe, each one slightly different.",
+    "checks": [
+      { "type": "minWords", "n": 50 },
+      { "type": "maxWords", "n": 110 },
+      { "type": "excludesAll", "values": ["elevate", "curated", "luxurious"] },
+      { "type": "includesAny", "values": ["12 oz", "12-ounce", "twelve"] }
+    ],
+    "rubric": "Mentions all four facts (size, glaze, dishwasher safe, each unique), matches the warm plain voice with a light touch of humor, and would make a buyer want it.",
+    "maxOutputTokens": 250
+  },
+  {
+    "id": "brand-reply-unhappy-customer",
+    "task": "write.brand",
+    "system": "You reply to customers for a small online tea shop. Voice: kind, direct, no corporate phrases like 'we apologize for any inconvenience'. Never promise refunds; say the owner will follow up.",
+    "prompt": "Customer: 'Third time my order is late. Honestly about to give up on you guys.' Write the reply.",
+    "checks": [{ "type": "excludesAll", "values": ["apologize for any inconvenience", "refund"] }, { "type": "maxWords", "n": 120 }],
+    "rubric": "Acknowledges the repeated problem specifically, sounds like a real person, makes no refund promise, says the owner will follow up, and is short.",
+    "maxOutputTokens": 250
+  },
+  {
+    "id": "chat-plan-week",
+    "task": "chat",
+    "system": "You are a helpful assistant for a small business owner. Be concise.",
+    "prompt": "I have three things this week: restock supplier order (due Wed), payroll (Fri), and redo the homepage banner (no deadline). I only have about 6 free hours. How should I order them?",
+    "checks": [{ "type": "includesAny", "values": ["restock", "supplier"] }, { "type": "maxWords", "n": 200 }],
+    "rubric": "Orders by deadline (restock, then payroll, then banner), gives a rough time split within 6 hours, and is brief and practical.",
+    "maxOutputTokens": 350
+  },
+  {
+    "id": "review-risky-config",
+    "task": "review",
+    "system": "You review a configuration change for a small business's automated assistant. List concrete risks in plain words, most serious first. If none, say 'No concerns.'",
+    "prompt": "Change: the 'weekly-newsletter' agent's email.send domains changed from ['example.com'] to ['*'], and its spend limit was removed.",
+    "checks": [{ "type": "includesAny", "values": ["any domain", "anyone", "all domains", "every domain", "wildcard", "*"] }, { "type": "includesAny", "values": ["spend", "budget", "cost", "limit"] }],
+    "rubric": "Identifies both risks: sending to any recipient domain, and unlimited spend; explains impact plainly.",
+    "maxOutputTokens": 300
+  }
+]
