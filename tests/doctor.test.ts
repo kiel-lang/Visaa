@@ -71,6 +71,7 @@ function fakeDeps(over: Partial<DoctorDeps> & { routes?: Record<string, () => Re
     dbPing: async () => {},
     pendingMigrations: async () => [],
     inngestPing: async () => {},
+    gatewayAuthCheck: async () => {},
     fetch: (async (url: string) => {
       const key = Object.keys(routes).find((r) => url.includes(r));
       if (!key) throw new Error(`unexpected fetch ${url}`);
@@ -98,6 +99,27 @@ describe("runDoctor checks", () => {
     expect(Object.keys(map).sort()).toEqual(
       ["database", "env", "gateway", "github-agent-installed", "github-gatekeeper-installed", "inngest-reachable", "migrations-current", "ruleset-matches", "slack", "vault"].sort(),
     );
+  });
+
+  it("passes the gateway on OIDC alone: no credential in env, the authenticated call succeeds", async () => {
+    const calls: string[] = [];
+    const r = await runChecksWith(
+      fakeDeps({ env: { POSTGRES_URL: "x", POSTGRES_URL_NON_POOLING: "x" }, gatewayAuthCheck: async () => void calls.push("credits") }),
+      ["gateway"],
+    );
+    expect(r.checks[0]).toMatchObject({ status: "ok" });
+    expect(calls).toEqual(["credits"]);
+  });
+
+  it("fails the gateway with a fix when the authenticated call is refused, even with a key in env", async () => {
+    const r = await runChecksWith(
+      fakeDeps({ gatewayAuthCheck: async () => Promise.reject(new Error("Unauthenticated request to AI Gateway.\nmore detail")) }),
+      ["gateway"],
+    );
+    expect(r.checks[0]!.status).toBe("fail");
+    expect(r.checks[0]!.detail).toContain("Unauthenticated request to AI Gateway.");
+    expect(r.checks[0]!.detail).not.toContain("more detail");
+    expect(r.checks[0]!.detail).toMatch(/AI_GATEWAY_API_KEY/);
   });
 
   it("fails ruleset-matches on drift", async () => {

@@ -1,7 +1,7 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
-import { withRole, type Tx } from "./index";
+import { getSql, withRole, type Tx } from "./index";
 
 /**
  * Owners, console sessions and the installation claim. Control role only.
@@ -92,6 +92,13 @@ export async function updateOwnerLogin(ownerId: string, githubLogin: string): Pr
 
 /** True once someone has claimed this install. A missing schema counts as unclaimed. */
 export async function isClaimed(): Promise<boolean> {
+  // Before the first database update neither the roles nor the table exist, and
+  // SET ROLE on a missing role fails with a generic error code. Ask first, as the
+  // connection's own user: an install with no schema yet has no owner.
+  const [ready] = await getSql()<{ ok: boolean }[]>`
+    SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'visaaa_control')
+       AND to_regclass('public.owners') IS NOT NULL AS ok`;
+  if (!ready?.ok) return false;
   try {
     return await withRole("visaaa_control", async (tx) => (await tx`SELECT 1 FROM owners LIMIT 1`).length > 0);
   } catch (e) {

@@ -22,11 +22,13 @@ const NAME = /^[a-z0-9][a-z0-9._-]{2,127}$/;
 export async function putSecret(name: string, value: string): Promise<void> {
   if (!NAME.test(name)) throw new Error("invalid secret name");
   const s = db();
-  await s.begin(async (tx) => {
-    const [row] = await tx<{ id: string }[]>`select id from vault.secrets where name = ${`visaaa.${name}`} for update`;
-    if (row) await tx`select vault.update_secret(${row.id}::uuid, ${value})`;
-    else await tx`select vault.create_secret(${value}, ${`visaaa.${name}`})`;
-  });
+  // On Supabase the connection user may not touch vault.secrets directly (seen on a
+  // real install: 42501 on SELECT ... FOR UPDATE). Look up through the
+  // decrypted_secrets view and write only through Vault's own functions.
+  // Setup writes each name from one request at a time, so no lock is needed.
+  const [row] = await s<{ id: string }[]>`select id from vault.decrypted_secrets where name = ${`visaaa.${name}`} limit 1`;
+  if (row) await s`select vault.update_secret(${row.id}::uuid, ${value})`;
+  else await s`select vault.create_secret(${value}, ${`visaaa.${name}`})`;
 }
 
 export async function getSecret(name: string): Promise<string | null> {

@@ -36,6 +36,11 @@ export type DoctorDeps = {
   dbPing: () => Promise<void>;
   pendingMigrations: () => Promise<string[]>;
   inngestPing: () => Promise<void>;
+  /**
+   * Make one authenticated, free gateway call (the credit balance). On Vercel the
+   * OIDC token arrives per request, not in process.env, so presence checks miss it.
+   */
+  gatewayAuthCheck: () => Promise<void>;
 };
 
 const LABELS: Record<DoctorCheckId, string> = {
@@ -99,9 +104,16 @@ function checksFor(d: DoctorDeps): Record<DoctorCheckId, Run> {
       return { status: "ok", detail: "Accepted a test event." };
     },
     gateway: async () => {
-      if (!d.env.AI_GATEWAY_API_KEY && !d.env.VERCEL_OIDC_TOKEN) return { status: "fail", detail: "No AI Gateway credentials (AI_GATEWAY_API_KEY or Vercel OIDC)." };
-      const res = await d.fetch("https://ai-gateway.vercel.sh/v1/models");
-      return res.ok ? { status: "ok", detail: "Reachable, credentials present." } : { status: "fail", detail: `The AI Gateway answered HTTP ${res.status}.` };
+      try {
+        await d.gatewayAuthCheck();
+        return { status: "ok", detail: "Connected and signed in." };
+      } catch (e) {
+        const why = e instanceof Error ? e.message.split("\n")[0].slice(0, 200) : "unknown error";
+        return {
+          status: "fail",
+          detail: `The AI Gateway didn't accept this deployment's credentials (${why}). In Vercel, open AI Gateway once to turn it on, or add an AI_GATEWAY_API_KEY setting and redeploy.`,
+        };
+      }
     },
     "github-gatekeeper-installed": appInstalled("gatekeeper"),
     "github-agent-installed": appInstalled("agent"),
