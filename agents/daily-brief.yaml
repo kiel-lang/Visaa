@@ -6,7 +6,7 @@ purpose: Every weekday morning, post a short brief of what matters today, based 
 task: write.brand
 trigger:
   type: schedule
-  cron: 0 7 * * 1-5
+  cron: 0 6 * * 1-5
   timezone: UTC
 playbook: daily-brief
 brain:
