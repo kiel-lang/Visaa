@@ -1,0 +1,22 @@
+# Created by the setup interview. Edit by asking your agent, or open a pull request.
+id: daily-brief
+enabled: true
+name: Daily brief
+purpose: Every weekday morning, post a short brief of what matters today, based on the business notes.
+task: write.brand
+trigger:
+  type: schedule
+  cron: 0 6 * * 1-5
+  timezone: UTC
+playbook: daily-brief
+brain:
+  - overview
+  - priorities
+  - voice
+capabilities:
+  console.post: {}
+  brain.read: {}
+  spend:
+    usdPerDay: 1
+  runs:
+    maxPerDay: 2
