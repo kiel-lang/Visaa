@@ -74,7 +74,7 @@ export function ChatClient({ initialMessages, initialCovered }: { initialMessage
       )}
       {error && (
         <p role="alert" className="mt-3 text-sm text-red-700">
-          Something went wrong. Try again.
+          {error.message && error.message.length < 400 ? error.message : "Something went wrong. Try again."}
         </p>
       )}
       <form
