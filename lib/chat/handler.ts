@@ -171,17 +171,52 @@ export function createChatHandler(deps: ChatDeps) {
         },
         onEnd: () => settle(false),
         onAbort: () => settle(false),
-        onError: () => settle(true),
+        onError: ({ error }) => {
+          // The person sees a plain error; the log keeps the cause (never message text).
+          console.error(`console chat: model call failed (${mode}, ${resolved.model})`, describeError(error));
+          return settle(true);
+        },
       });
       return result.toUIMessageStreamResponse({
         originalMessages: all,
         onEnd: async ({ messages, isAborted }) => {
           if (!isAborted) await save(messages);
         },
+        onError: (error) => {
+          console.error("console chat: reply stream failed", describeError(error));
+          return ownerFacingError(error);
+        },
       });
     } catch (e) {
+      console.error("console chat: request failed before the reply started", describeError(e));
       await settle(true);
       throw e;
     }
   };
+}
+
+/** Name, message, status and code of an error, for logs. Never request or reply text. */
+function describeError(e: unknown): string {
+  if (!(e instanceof Error)) return String(e).slice(0, 300);
+  const extra = e as { statusCode?: unknown; status?: unknown; code?: unknown; cause?: unknown };
+  const status = extra.statusCode ?? extra.status;
+  const cause = extra.cause instanceof Error ? ` <- ${extra.cause.name}: ${extra.cause.message}` : "";
+  return `${e.name}: ${e.message}${status ? ` [${String(status)}]` : ""}${extra.code ? ` (${String(extra.code)})` : ""}${cause}`.slice(0, 600);
+}
+
+/**
+ * What the owner sees when a reply fails. The console is owner-only, so the
+ * reason is shown in plain words with the fix, instead of sending them to logs.
+ */
+export function ownerFacingError(e: unknown): string {
+  const name = e instanceof Error ? e.name : "";
+  const msg = e instanceof Error ? e.message : String(e);
+  const where = "In Vercel, open AI Gateway";
+  if (/credit|fund|payment|billing|balance|quota/i.test(msg) || /Forbidden/.test(name))
+    return `The AI couldn't answer: your AI Gateway account has no credit or payment method. ${where}, add a card or credits, then send your message again.`;
+  if (/Authentication/.test(name)) return `The AI couldn't answer: AI Gateway didn't accept this site's credentials. ${where} once to turn it on, or check the AI_GATEWAY_API_KEY setting.`;
+  if (/RateLimit/.test(name)) return "The AI is busy right now (rate limited). Wait a minute and send your message again.";
+  if (/ModelNotFound/.test(name)) return "The AI model this assistant uses isn't available to your AI Gateway account. Tell whoever set this up; the model routing needs a change.";
+  if (/Timeout/.test(name)) return "The AI took too long to answer. Send your message again.";
+  return `Something went wrong (${name || "Error"}: ${msg.split("\n")[0].slice(0, 160)}). Send your message again; if it keeps happening, share this message with whoever set this up.`;
 }
