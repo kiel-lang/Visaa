@@ -1,0 +1,21 @@
+# Created by the setup interview. Edit by asking your agent, or open a pull request.
+id: weekly-metrics-digest
+enabled: true
+name: Weekly numbers
+purpose: Every Monday, summarize the numbers the owner watches and suggest one action.
+task: write.brand
+trigger:
+  type: schedule
+  cron: 0 6 * * 1
+  timezone: UTC
+playbook: weekly-metrics-digest
+brain:
+  - overview
+  - priorities
+capabilities:
+  console.post: {}
+  brain.read: {}
+  spend:
+    usdPerDay: 1
+  runs:
+    maxPerDay: 1
